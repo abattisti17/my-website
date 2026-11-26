@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Gift list</title>
+<link rel="icon" href="/abp-favicon.png">
+<style>
+  @font-face {
+    font-family: "Bricolage Grotesque";
+    src: url("bricolage-grotesque.woff2") format("woff2");
+    font-weight: 200 800;
+    font-display: swap;
+  }
+  :root { --bg: #E7E8E4; --ink: #2430E0; --tint: #CDD0E3; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Bricolage Grotesque", system-ui, sans-serif;
+    font-weight: 420; font-size: 18px; line-height: 1.45;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 56px 24px 80px; }
+  h1 { font-weight: 750; font-size: 40px; line-height: 1.1; margin: 0 0 12px; }
+  .label { font-weight: 650; font-size: 14px; letter-spacing: 0.02em; text-transform: uppercase; }
+  p { margin: 0 0 16px; }
+  form { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 24px; }
+  input, button {
+    font: inherit; color: var(--ink); border: 2px solid var(--ink);
+    border-radius: 0; padding: 10px 12px; background: transparent;
+  }
+  input { flex: 1 1 220px; min-width: 0; }
+  input:focus { outline: 2px solid var(--ink); outline-offset: 2px; }
+  button { cursor: pointer; font-weight: 650; }
+  button:hover, button:focus-visible { background: var(--ink); color: var(--bg); }
+  .error { margin-top: 12px; min-height: 1.45em; font-weight: 650; }
+  ul { list-style: none; padding: 0; margin: 32px 0 0; border-top: 2px solid var(--ink); }
+  li { padding: 16px 0; border-bottom: 2px solid var(--tint); }
+  .name { font-weight: 650; font-size: 20px; }
+  .note { margin-top: 4px; }
+  a { color: var(--ink); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  a:hover { background: var(--ink); color: var(--bg); text-decoration: none; }
+  .foot { margin-top: 32px; font-size: 15px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <section id="lock">
+    <div class="label">Private</div>
+    <h1>Rosso's gift list</h1>
+    <p>Enter the password I sent you.</p>
+    <form id="unlock">
+      <input id="pw" type="password" autocomplete="current-password" aria-label="Password" placeholder="Password" required>
+      <button type="submit">Open</button>
+    </form>
+    <div class="error" id="err" role="alert"></div>
+  </section>
+
+  <section id="list" hidden>
+    <div class="label" id="season"></div>
+    <h1 id="title"></h1>
+    <p id="intro"></p>
+    <ul id="items"></ul>
+    <p class="foot" id="updated"></p>
+  </section>
+</main>
+
+<!-- The list below is encrypted (AES-GCM, key from the password via PBKDF2).
+     Edit it with scripts/gifts.js, never by hand. -->
+<!-- GIFTS-PAYLOAD-START -->
+<script type="application/json" id="payload">{"v":1,"iter":600000,"salt":"Wd2e0jkzAF4tIxE56Dq1hg==","iv":"/QkEhkElP3+n4TAm","data":"xdae7KuWGzB1ysGK1OVYelBdjEnt33uAfr/s2YZF9Ot5D9gmD4A0+t9jRgbmYjw99kMeVYwdvQrueSBDfmp+9UT8LLUif0oeM4XBuy5yD/QVdX+WoTbH32vMY4kqdXpyZ4BjqkWI2DyYWq6TCjzk6OJycWwChtHodIAR967dhnM4cYblKYIcEgv82pnDHS2Fsc3FmWwubDOPAl9epKv6/cRkU15yLB5Tr0FK/5p0ymJpjcSyD8u29PaQlKi1mmUtH20EJKHXual73Uqu2Hj9/oi8hZfPC8Y2ZYJMeVIaGxv3/oFLWUGhPEkC8RGoAnCB2CZBuqn0xWQukT93Srm5AVkf1BdgVhuwwNiIZmL4wb7TBWOsBsXhdvTqcRMzx/p8cKumIszCynm/+us3cn3CbgUNeTR89TuqA93hnYAACzJ8LasW3yWdmYTSVwJxLvzUhiuj0EzYv6fX04HnzhNqOuIxkxyB1CZDDtp4tCf8DNpIuPj4YZPLOcFQwUXWRC8MaVZJBzLWoKd7dXUWDD/yYearYNdLETLp13zhp94K8xhPEDJt+OuNOQLXY/Q/RO8KRuo2nzrctBGjZrrbNOP8dyhRf2Cd81/YSL2myoacJ3h1CjvcEfJM1lMc8op0Bd17R/xTc1ymLtsMMr/Kkcb8WGZVZeU="}</script>
+<!-- GIFTS-PAYLOAD-END -->
+
+<script>
+(function () {
+  var KEY = "gifts-pw";
+  var payload = JSON.parse(document.getElementById("payload").textContent);
+  var form = document.getElementById("unlock");
+  var input = document.getElementById("pw");
+  var err = document.getElementById("err");
+
+  function b64(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
+
+  async function decrypt(password) {
+    var enc = new TextEncoder();
+    var base = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveKey"]);
+    var key = await crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt: b64(payload.salt), iterations: payload.iter, hash: "SHA-256" },
+      base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    var plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(payload.iv) }, key, b64(payload.data));
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+  }
+
+  function render(d) {
+    document.getElementById("season").textContent = d.season || "";
+    document.getElementById("title").textContent = d.title || "Gift list";
+    document.getElementById("intro").textContent = d.intro || "";
+    document.getElementById("updated").textContent = d.updated ? "Last updated " + d.updated : "";
+    var ul = document.getElementById("items");
+    ul.textContent = "";
+    (d.items || []).forEach(function (it) {
+      var li = el("li");
+      var name = el("div", "name");
+      if (it.link && /^https?:\/\//.test(it.link)) {
+        var a = el("a", null, it.name);
+        a.href = it.link; a.target = "_blank"; a.rel = "noopener noreferrer";
+        name.appendChild(a);
+      } else {
+        name.textContent = it.name;
+      }
+      li.appendChild(name);
+      if (it.note) li.appendChild(el("div", "note", it.note));
+      ul.appendChild(li);
+    });
+    document.getElementById("lock").hidden = true;
+    document.getElementById("list").hidden = false;
+  }
+
+  async function tryOpen(password, remember) {
+    try {
+      var d = await decrypt(password);
+      if (remember) { try { sessionStorage.setItem(KEY, password); } catch (e) {} }
+      render(d);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    err.textContent = "";
+    var btn = form.querySelector("button");
+    btn.disabled = true; btn.textContent = "Opening...";
+    var ok = await tryOpen(input.value, true);
+    btn.disabled = false; btn.textContent = "Open";
+    if (!ok) { err.textContent = "That's not it. Try again."; input.select(); }
+  });
+
+  var saved = null;
+  try { saved = sessionStorage.getItem(KEY); } catch (e) {}
+  if (saved) tryOpen(saved, false);
+})();
+</script>
+</body>
+</html>

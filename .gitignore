@@ -45,3 +45,6 @@ Thumbs.db
 
 # Deployment scripts (if sensitive)
 deploy.sh
+
+# Plain-text gift list (encrypted copy lives in public/gifts)
+gifts.json
