@@ -29,7 +29,15 @@
     font: inherit; color: var(--ink); border: 2px solid var(--ink);
     border-radius: 0; padding: 10px 12px; background: transparent;
   }
-  input { flex: 1 1 220px; min-width: 0; }
+  .pwbox { position: relative; flex: 1 1 220px; min-width: 0; display: flex; }
+  .pwbox input { flex: 1; min-width: 0; padding-right: 52px; }
+  .eye {
+    position: absolute; right: 2px; top: 2px; bottom: 2px; width: 46px;
+    border: 0; padding: 0; display: flex; align-items: center; justify-content: center;
+  }
+  .eye:hover, .eye:focus-visible { background: transparent; color: var(--ink); }
+  .eye:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
+  .eye svg { width: 28px; height: 24px; shape-rendering: crispEdges; fill: currentColor; }
   input:focus { outline: 2px solid var(--ink); outline-offset: 2px; }
   button { cursor: pointer; font-weight: 650; }
   button:hover, button:focus-visible { background: var(--ink); color: var(--bg); }
@@ -40,7 +48,7 @@
   .note { margin-top: 4px; }
   a { color: var(--ink); text-decoration-thickness: 2px; text-underline-offset: 3px; }
   a:hover { background: var(--ink); color: var(--bg); text-decoration: none; }
-  .foot { margin-top: 32px; font-size: 15px; }
+  .updated { margin: 0; font-size: 15px; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -51,7 +59,10 @@
     <h1>Rosso's gift list</h1>
     <p>Enter the password I sent you.</p>
     <form id="unlock">
-      <input id="pw" type="password" autocomplete="current-password" aria-label="Password" placeholder="Password" required>
+      <div class="pwbox">
+        <input id="pw" type="password" autocomplete="current-password" aria-label="Password" placeholder="Password" required>
+        <button type="button" class="eye" id="eye" aria-label="Show password" aria-pressed="false"></button>
+      </div>
       <button type="submit">Open</button>
     </form>
     <div class="error" id="err" role="alert"></div>
@@ -61,8 +72,8 @@
     <div class="label" id="season"></div>
     <h1 id="title"></h1>
     <p id="intro"></p>
+    <p class="updated" id="updated"></p>
     <ul id="items"></ul>
-    <p class="foot" id="updated"></p>
   </section>
 </main>
 
@@ -79,6 +90,39 @@
   var form = document.getElementById("unlock");
   var input = document.getElementById("pw");
   var err = document.getElementById("err");
+
+  // 14 x 12 pixel icons on the site's 2px grid
+  var EYE = [
+    "..............",
+    "..............",
+    "....######....",
+    "..##......##..",
+    ".#....##....#.",
+    "#....####....#",
+    "#....####....#",
+    ".#....##....#.",
+    "..##......##..",
+    "....######....",
+    "..............",
+    ".............."
+  ];
+  function icon(rows, slash) {
+    var r = "";
+    rows.forEach(function (row, y) {
+      for (var x = 0; x < row.length; x++) if (row[x] === "#") r += '<rect x="' + x + '" y="' + y + '" width="1" height="1"/>';
+    });
+    if (slash) for (var i = 0; i < 12; i++) r += '<rect x="' + (12 - i) + '" y="' + i + '" width="1" height="1"/>';
+    return '<svg viewBox="0 0 14 12" aria-hidden="true">' + r + "</svg>";
+  }
+  var eye = document.getElementById("eye");
+  function setShown(shown) {
+    input.type = shown ? "text" : "password";
+    eye.innerHTML = icon(EYE, shown);
+    eye.setAttribute("aria-pressed", String(shown));
+    eye.setAttribute("aria-label", shown ? "Hide password" : "Show password");
+  }
+  setShown(false);
+  eye.addEventListener("click", function () { setShown(input.type === "password"); input.focus(); });
 
   function b64(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
 
