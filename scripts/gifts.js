@@ -10,9 +10,9 @@
  *   GIFTS_PASSWORD=yourpassword node scripts/gifts.js encrypt gifts.json
  *   rm gifts.json
  *
- * gifts.json looks like:
- *   { "season": "Christmas 2026", "title": "...", "intro": "...", "updated": "...",
- *     "items": [ { "name": "...", "note": "optional", "link": "https://optional" } ] }
+ * gifts.json format (all fields documented in GIFTS.md):
+ *   { "title": "...", "intro": "...", "feelings": [...], "updated": "...",
+ *     "items": [ { "name": "...", "note": "...", "price": "...", "link": "https://...", "image": "https://..." } ] }
  *
  * To change the password, decrypt with the old one and encrypt with the new one.
  * gifts.json is gitignored. Never commit it.

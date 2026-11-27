@@ -1,7 +1,11 @@
 # Gift list page (/gifts)
 
-A private, password-protected gift list that Rosso shares with family each
-Christmas. Live at `/gifts` on the main site.
+A private, password-protected gift list that Rosso shares with family
+(Christmas, birthday, whenever). Live at `/gifts` on the main site.
+
+It deliberately does **not** follow `DESIGN.md`. It has its own "wizard
+letter" look: a sealed envelope you unlock with a passcode, which opens into a
+parchment scroll.
 
 ## How it works
 
@@ -20,9 +24,39 @@ Christmas. Live at `/gifts` on the main site.
 - Once unlocked, the password is kept in `sessionStorage` so a reload doesn't
   ask again (until the tab closes).
 - The page has `noindex, nofollow` so search engines skip it.
-- Other files: `public/gifts/bricolage-grotesque.woff2` (the site font, copied
-  so the page needs nothing from the React build) and `scripts/gifts.js` (the
-  edit tool).
+- `public/gifts/.htaccess` tells browsers not to cache the HTML, so family
+  always sees the latest list after an update.
+- Nothing loads from other sites except the gift photos (see below).
+
+## Files
+
+- `public/gifts/index.html`: everything (markup, styles, script, encrypted list)
+- `public/gifts/vendor/`: GSAP 3.15 (`gsap`, `ScrollTrigger`, `DrawSVGPlugin`),
+  copied from the `gsap` npm package. GSAP and all its plugins are free to use.
+- `public/gifts/fonts/`: IM Fell English (+ SC and italic), Homemade Apple,
+  Cinzel Decorative, from Fontsource (all SIL Open Font License)
+- `scripts/gifts.js`: the encrypt/decrypt tool
+
+## What happens on the page
+
+1. **Lock screen:** an SVG envelope tied with string and a wax seal "A". Wrong
+   passcode: the envelope shakes and the seal flashes red. The eye button
+   shows/hides what's typed.
+2. **Right passcode:** a GSAP timeline in `breakSeal()` cracks the seal into
+   two halves, the string pieces retract (DrawSVG), the flap flips open and is
+   moved behind the letter, the letter rises, sparkles burst (a small canvas
+   particle effect), then the scroll unrolls (`showPage()`).
+3. **The scroll:** title, intro, a "feelings on gifts" link that opens a
+   `<dialog>`, the updated date, then the numbered gifts. Each gift is a
+   button: click/tap expands details (photo, cost, where, links). On a
+   computer with a mouse, hovering also shows a floating photo card.
+4. **La Befana:** an original SVG drawing (in the `#befana` button) that peeks
+   in from the left, right or bottom edge every 30 to 60 seconds. Clicking her
+   shows a random line from `LINES` and she flies off. Run `__befana()` in the
+   browser console to summon her right away.
+
+People with "reduce motion" turned on get all the content with no animations.
+If the GSAP files fail to load, the page still works without animation.
 
 ## The password
 
@@ -60,28 +94,48 @@ To **change the password**: decrypt with the old one, encrypt with the new one.
 
 ```json
 {
-  "season": "Christmas 2026",
-  "title": "Rosso's gift list",
-  "intro": "A few ideas if you're stuck...",
+  "pageTitle": "Browser tab title once unlocked",
+  "eyebrow": "he's so hard to buy for!",
+  "title": "So you wanna get Alessandro a gift?",
+  "intro": "Maybe it's Christmas...",
+  "feelingsLink": "Really not sure what to get? Read my feelings on gifts",
+  "feelingsTitle": "My feelings on gifts",
+  "feelings": ["First point", "Second point"],
   "updated": "November 27, 2026",
   "items": [
-    { "name": "Airbnb gift card", "note": "Any amount." },
-    { "name": "PatchMaker kit", "note": "Optional note.", "link": "https://..." }
+    {
+      "name": "Muji wall CD player",
+      "note": "Shown under the name",
+      "price": "About $160 to $250",
+      "where": "eBay",
+      "link": "https://...",
+      "linkLabel": "Find it here",
+      "links": [ { "label": "EFF", "url": "https://..." } ],
+      "image": "https://.../photo.jpg"
+    }
   ]
 }
 ```
 
-- `name` is required. `note` and `link` are optional.
-- Links must start with `http://` or `https://` (others are shown as plain
-  text). They open in a new tab.
-- All text is inserted with `textContent`, so no HTML in the fields.
+- Only `name` is required. Everything else is optional.
+- `link` + `linkLabel` is the main link. `links` adds more (used for the
+  donation item). Links must start with `http(s)://` and open in a new tab.
+- Wrap a word in `*asterisks*` to italicize it (album and book titles, the
+  "presents" pun). That's the only formatting. All text goes in with
+  `textContent`, so HTML in the fields shows up as plain text.
+- **Photos are hotlinked**, not stored in the repo: `image` is the store's own
+  image URL. If a store removes it, the image quietly disappears and the rest of
+  the gift still shows. The URLs live inside the encrypted list so they don't
+  reveal gifts. Open Library covers use `?default=false` so a missing cover
+  fails cleanly instead of showing a blank square. To host a photo yourself
+  instead, put it in `public/gifts/img/` and use `/gifts/img/name.jpg`.
 
 ## Changing the look
 
-Edit the `<style>` and markup in `public/gifts/index.html` directly. It follows
-the site rules in `DESIGN.md` (one ink color, grey page, Bricolage Grotesque,
-2px pixel icons, no rounded corners or em dashes). The show/hide password eye
-is a 14 x 12 pixel grid drawn in JavaScript (`EYE` in the page script).
+Edit the `<style>` and markup in `public/gifts/index.html` directly. Colors are
+CSS variables at the top of the style block (`--parch`, `--ink`, `--wax`,
+`--gold`, ...). The lock screen text ("A sealed letter", "Only family may break
+this seal") is plain HTML, not encrypted, so keep it free of anything private.
 
 Changing the markup or styles doesn't require re-encrypting. Changing the
 encryption code in the page does: keep it in sync with `scripts/gifts.js`.
