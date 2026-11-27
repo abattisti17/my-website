@@ -79,6 +79,13 @@ src/components/Button.tsx
 3. **Error Handling**: Error boundaries and retry logic for network requests
 4. **Development**: Enhanced logging and debugging utilities in dev mode
 
+## Gift list page (/gifts)
+
+`public/gifts/index.html` is a standalone, password-protected page. The list is
+encrypted inside it because this repo is public. Edit it only with
+`scripts/gifts.js` and follow [GIFTS.md](GIFTS.md). Never commit the plain list
+or the password (ask Rosso for it).
+
 ## Memory Tips
 
 Remember these user preferences:

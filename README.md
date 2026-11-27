@@ -62,6 +62,13 @@ my-website/
 2. **Work** (`/work`) - Overview of all projects
 3. **Project Details** (`/project/:id`) - Individual project pages
 
+### Static pages in `public/`
+
+These are plain HTML pages outside the React app, deployed as-is:
+
+- **Fern archive** (`/fern`) - `public/fern/`
+- **Gift list** (`/gifts`) - password-protected Christmas list, encrypted in the page. See [GIFTS.md](GIFTS.md) for how it works and how to edit it.
+
 ## Projects Included
 
 - **Nudge Project** - Behavioral change research for financial services
