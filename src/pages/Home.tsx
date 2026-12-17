@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import SiteFrame, { EMAIL, LINKEDIN, DESIGN_LAB } from '../components/SiteFrame';
+import SiteFrame, { EMAIL, LINKEDIN, DESIGN_LAB, SPECLOOP } from '../components/SiteFrame';
 import PixelIcon, { IconName } from '../components/PixelIcon';
 import portrait from '../img/portrait.png';
 
@@ -47,7 +47,7 @@ const Home: React.FC = () => {
               <dd>
                 <ul>
                   <li><b>Dropbox</b><span>UX research on new AI products</span></li>
-                  <li><b><a href={DESIGN_LAB}>Design Lab</a></b><span>My small studio on the side, building software for small professional firms</span></li>
+                  <li><b><a href={DESIGN_LAB}>Design Lab</a></b><span>My small studio on the side. Now building <a href={SPECLOOP}>Specloop, AI spec coordination for architects</a>.</span></li>
                 </ul>
               </dd>
             </div>
